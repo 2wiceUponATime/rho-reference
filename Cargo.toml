@@ -1,0 +1,10 @@
+[package]
+name = "rho-reference"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+lalrpop-util = "0.23.2"
+
+[build-dependencies]
+lalrpop = "0.23.2"
