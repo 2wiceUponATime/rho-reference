@@ -1,7 +1,14 @@
+use std::path::PathBuf;
+
 use crate::interner::Symbol;
 
+pub struct GrammarFile {
+    pub grammar: Grammar,
+    pub path: PathBuf,
+}
+
 #[derive(Clone, Debug)]
-pub struct Program {
+pub struct Grammar {
     pub doc: String,
     pub rules: Vec<Rule>,
 }

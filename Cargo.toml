@@ -4,9 +4,15 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+futures = "0.3.34"
 indexmap = "2.15.0"
 lalrpop-util = "0.23.2"
+mdbook-driver = "0.5.4"
 nonmax = "0.5.5"
+railroad = "0.4.0"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["fs", "macros", "rt-multi-thread"] }
+walkdir = "3.1.1"
 
 [build-dependencies]
 lalrpop = "0.23.2"

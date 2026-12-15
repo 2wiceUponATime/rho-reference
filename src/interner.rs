@@ -1,7 +1,7 @@
 use indexmap::IndexSet;
 use nonmax::NonMaxU32;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Symbol(NonMaxU32);
 
 impl Symbol {
@@ -16,18 +16,12 @@ impl Symbol {
     }
 }
 
+#[derive(Default)]
 pub struct Interner {
     set: IndexSet<Box<str>>,
 }
 
 impl Interner {
-    #[inline]
-    pub fn new() -> Self {
-        Self {
-            set: IndexSet::new(),
-        }
-    }
-
     #[inline]
     pub fn intern(&mut self, s: &str) -> Symbol {
         if let Some(i) = self.set.get_index_of(s) {
@@ -38,13 +32,12 @@ impl Interner {
     }
 
     #[inline]
-    pub fn get(&self, s: Symbol) -> Option<&str> {
+    pub fn try_get(&self, s: Symbol) -> Option<&str> {
         self.set.get_index(s.index() as usize).map(|v| &**v)
     }
-}
 
-impl Default for Interner {
-    fn default() -> Self {
-        Self::new()
+    #[inline]
+    pub fn get(&self, s: Symbol) -> &str {
+        self.try_get(s).expect("missing symbol")
     }
 }

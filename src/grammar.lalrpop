@@ -1,6 +1,11 @@
-use crate::{ast::{Expr, Kleene, Program, Rule}, interner::{Interner, Symbol}};
+use std::sync::RwLock;
 
-grammar(interner: &mut Interner);
+use crate::{
+    ast::{Expr, Grammar, Kleene, Rule},
+    interner::{Interner, Symbol},
+};
+
+grammar(interner: &'input RwLock<Interner>);
 
 match {
     r"///([^/\r\n][^\r\n]*)?" => OUTER_DOC_COMMENT,
@@ -16,7 +21,7 @@ match {
     _
 }
 
-pub Program: Program = <doc:InnerDoc*> <rules:Rule*> => Program {
+pub Grammar: Grammar = <doc:InnerDoc*> <rules:Rule*> => Grammar {
     doc: doc.join("\n"),
     rules,
 };
@@ -63,7 +68,7 @@ RangeOp: bool = {
     ".." => false,
 }
 
-Ident: Symbol = IDENT => interner.intern(<>);
+Ident: Symbol = IDENT => interner.write().unwrap().intern(<>);
 
 StringLiteral: String = <s:STRING_LITERAL> => s[1..s.len() - 1].to_string();
 

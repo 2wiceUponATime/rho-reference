@@ -1,4 +1,0 @@
-//! Lexical grammar
-
-/// An ASCII digit
-@ Digit ::= '0'..='9';
