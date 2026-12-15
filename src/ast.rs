@@ -33,6 +33,10 @@ pub enum Expr {
     Rep(Box<Self>, Kleene),
     Alt(Vec<Self>),
     Seq(Vec<Self>),
+    Diff {
+        left: Box<Self>,
+        right: Box<Self>,
+    },
     Range {
         start: String,
         end: String,

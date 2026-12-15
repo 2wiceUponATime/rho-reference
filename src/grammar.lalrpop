@@ -35,7 +35,12 @@ Rule: Rule = <doc:OuterDoc*> <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" =>
 
 Expr: Expr = "|"? <mut v:(<Seq> "|")*> <last:Seq> => { v.push(last); Expr::from_alt(v) };
 
-Seq: Expr = Rep+ => Expr::from_seq(<>);
+Seq: Expr = Diff+ => Expr::from_seq(<>);
+
+Diff: Expr = {
+    <Rep> "-" <Rep> => Expr::Diff { left: Box::new(<>), right: Box::new(<>) },
+    Rep,
+}
 
 Rep: Expr = {
     <e:Atom> <k:Kleene> => Expr::Rep(Box::new(e), k),

@@ -84,6 +84,10 @@
 					"match": "@"
 				},
 				{
+					"name": "keyword.operator.difference.rho-grammar",
+					"match": "-"
+				},
+				{
 					"name": "keyword.operator.range.rho-grammar",
 					"match": "\\.\\.=?"
 				},

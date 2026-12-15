@@ -1,2 +1,70 @@
-/// An ASCII digit.
+/// An ASCII binary digit.
+@ BinaryDigit ::= "0" | "1";
+
+/// An ASCII octal digit.
+@ OctalDigit ::= '0'..='7';
+
+/// An ASCII decimal digit.
 @ Digit ::= '0'..='9';
+
+/// An ASCII hexadecimal digit.
+@ HexDigit ::= '0'..='9' | 'a'..='f' | 'A'..='F';
+
+@ NumLiteral ::=
+    | "0b" BinaryDigit+ ("." BinaryDigit*)? AnyNonRawIdent
+    | "0o" OctalDigit+ ("." OctalDigit*)? AnyNonRawIdent
+    | Digit+ ("." Digit*)? AnyNonRawIdent
+    | "0x" HexDigit+ ("." HexDigit*)? AnyNonRawIdent;
+
+/// Any identifier not prefixed by `r#`, including keywords and `_`.
+@ AnyNonRawIdent ::= (\p{XID_Start} | "_") \p{XID_Continue}*;
+
+/// Any identifier, including keywords and `_`.
+@ AnyIdent ::= "r#"? AnyNonRawIdent;
+
+/// Reserved words that are not allowed as variable names, field names, etc.
+@ Keyword ::=
+    | "as"
+    | "async"
+    | "await"
+    | "break"
+    | "const"
+    | "continue"
+    | "crate"
+    | "dyn"
+    | "else"
+    | "enum"
+    | "extern"
+    | "false"
+    | "fn"
+    | "for"
+    | "if"
+    | "impl"
+    | "in"
+    | "let"
+    | "loop"
+    | "match"
+    | "mod"
+    | "move"
+    | "mut"
+    | "pub"
+    | "ref"
+    | "return"
+    | "self"
+    | "Self"
+    | "static"
+    | "struct"
+    | "super"
+    | "trait"
+    | "true"
+    | "type"
+    | "unsafe"
+    | "use"
+    | "where"
+    | "while";
+
+/// An identifier that is not `_` or a [Keyword].
+@ Ident ::= AnyIdent - ("_" | Keyword);
+
+/// A lifetime or label.
+@ Lifetime ::= "'" AnyIdent;

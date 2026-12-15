@@ -1,7 +1,7 @@
 use std::{
     collections::HashMap,
     io,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process,
     sync::{Arc, RwLock},
 };
@@ -9,6 +9,7 @@ use std::{
 use futures::{StreamExt, stream};
 use lalrpop_util::lalrpop_mod;
 use mdbook_driver::MDBook;
+use pathdiff::diff_paths;
 use tokio::{fs, task::JoinSet};
 
 use crate::{
@@ -49,6 +50,12 @@ enum Error {
     MDBook(mdbook_driver::errors::Error),
     #[error("unused grammar: {0}")]
     UnusedGrammar(PathBuf),
+    #[error("could not find rule {name}\nreferenced by {reference} in {file}")]
+    MissingRule {
+        name: String,
+        reference: String,
+        file: PathBuf,
+    },
 }
 
 impl From<mdbook_driver::errors::Error> for Error {
@@ -95,6 +102,35 @@ impl Session {
         }
         !errors.is_empty()
     }
+}
+
+fn resolve_link(
+    session: &Session,
+    from_path: impl AsRef<Path>,
+    from: Symbol,
+    to: Symbol,
+) -> Option<String> {
+    let name = session.interner.read().unwrap().get(to).to_string();
+    let rules = session.rules.read().unwrap();
+    let to_path = match rules.get(&to) {
+        Some(path) => path,
+        None => {
+            session.errors.write().unwrap().push(Error::MissingRule {
+                name,
+                reference: session.interner.read().unwrap().get(from).to_string(),
+                file: from_path.as_ref().to_owned(),
+            });
+            return None;
+        }
+    };
+    Some(format!(
+        "{}#{}",
+        diff_paths(to_path, from_path.as_ref().parent().unwrap())
+            .unwrap()
+            .with_extension("html")
+            .display(),
+        name.to_lowercase(),
+    ))
 }
 
 async fn parse_file(path: PathBuf, session: Arc<Session>) -> Result<GrammarFile, Error> {
@@ -155,6 +191,7 @@ async fn main() {
 
     let session = Arc::into_inner(session).expect("session still borrowed");
     let mut md = session.ok_or_exit(MDBook::load(SYNTAX_DIR));
+    let out = md.build_dir_for("html");
 
     let mut rendered: HashMap<_, _> = files
         .into_iter()
@@ -164,7 +201,7 @@ async fn main() {
                 .strip_prefix(SYNTAX_SRC_DIR)
                 .expect("walkdir entries are children of root")
                 .to_owned();
-            (rel, render(file.grammar, &file.path, &session))
+            (rel, render(file.grammar, &session, &file.path))
         })
         .collect();
     let grammar_paths: Vec<_> = rendered.keys().cloned().collect();
@@ -184,7 +221,6 @@ async fn main() {
     }
     session.ok_or_exit(md.build());
 
-    let out = md.build_dir_for("html");
     stream::iter(grammar_paths)
         .map(|rel| fs::remove_file(out.join(rel)))
         .buffer_unordered(32)
