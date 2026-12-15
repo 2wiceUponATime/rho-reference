@@ -1,9 +1,10 @@
-use crate::{ast::{Expr, Kleene, Rule}, interner::{Interner, Symbol}};
+use crate::{ast::{Expr, Kleene, Program, Rule}, interner::{Interner, Symbol}};
 
 grammar(interner: &mut Interner);
 
 match {
-    r"///([^/\r\n][^\r\n]*)?" => DOC_COMMENT,
+    r"///([^/\r\n][^\r\n]*)?" => OUTER_DOC_COMMENT,
+    r"//![^\r\n]*" => INNER_DOC_COMMENT,
 } else {
     r"\s+" => {},
     r"//[^\r\n]*" => {},
@@ -15,9 +16,12 @@ match {
     _
 }
 
-pub Program: Vec<Rule> = Rule*;
+pub Program: Program = <doc:InnerDoc*> <rules:Rule*> => Program {
+    doc: doc.join("\n"),
+    rules,
+};
 
-Rule: Rule = <doc:Doc*> <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" => Rule {
+Rule: Rule = <doc:OuterDoc*> <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" => Rule {
     name,
     expr,
     doc: doc.join("\n"),
@@ -65,4 +69,6 @@ StringLiteral: String = <s:STRING_LITERAL> => s[1..s.len() - 1].to_string();
 
 CharLiteral: String = <s:CHAR_LITERAL> => s[1..s.len() - 1].to_string();
 
-Doc: &'input str = DOC_COMMENT => <>[3..].trim_start();
+OuterDoc: &'input str = OUTER_DOC_COMMENT => <>[3..].trim_start();
+
+InnerDoc: &'input str = INNER_DOC_COMMENT => <>[3..].trim_start();

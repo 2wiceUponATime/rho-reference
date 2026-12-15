@@ -1,6 +1,12 @@
 use crate::interner::Symbol;
 
 #[derive(Clone, Debug)]
+pub struct Program {
+    pub doc: String,
+    pub rules: Vec<Rule>,
+}
+
+#[derive(Clone, Debug)]
 pub struct Rule {
     pub name: Symbol,
     pub expr: Expr,

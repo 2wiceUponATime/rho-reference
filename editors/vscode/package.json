@@ -1,0 +1,34 @@
+{
+  "name": "rho-grammar",
+  "displayName": "Rho Grammar",
+  "description": "Language support for rho-reference grammar notation",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rho-grammar",
+        "aliases": [
+          "Rho Grammar",
+          "rho-grammar"
+        ],
+        "extensions": [
+          ".grammar"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rho-grammar",
+        "scopeName": "source.rho-grammar",
+        "path": "./syntaxes/rho-grammar.tmLanguage.json"
+      }
+    ]
+  }
+}
