@@ -1,5 +1,68 @@
-use std::str::FromStr;
+use crate::{ast::{Expr, Kleene, Rule}, interner::{Interner, Symbol}};
 
-grammar;
+grammar(interner: &mut Interner);
 
-pub Num: i32 = <s:r"[0-9]+"> => i32::from_str(s).unwrap();
+match {
+    r"///([^/\r\n][^\r\n]*)?" => DOC_COMMENT,
+} else {
+    r"\s+" => {},
+    r"//[^\r\n]*" => {},
+    r"/\*([^\*]|\*+[^*/])*\*+/" => {},
+    r"(?i)[a-z_][a-z\d_]*" => IDENT,
+    r#""([^"\\\r\n]|\\.)*""# => STRING_LITERAL,
+    r"'([^'\\\r\n]|\\.)'" => CHAR_LITERAL,
+    r"(?i)\\p\{[a-z_]+\}" => UNICODE_PROP,
+    _
+}
+
+pub Program: Vec<Rule> = Rule*;
+
+Rule: Rule = <doc:Doc*> <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" => Rule {
+    name,
+    expr,
+    doc: doc.join("\n"),
+    atomic: atomic.is_some(),
+};
+
+Expr: Expr = "|"? <mut v:(<Seq> "|")*> <last:Seq> => { v.push(last); Expr::from_alt(v) };
+
+Seq: Expr = Rep+ => Expr::from_seq(<>);
+
+Rep: Expr = {
+    <e:Atom> <k:Kleene> => Expr::Rep(Box::new(e), k),
+    Atom,
+};
+
+Atom: Expr = {
+    Ident => Expr::Rule(<>),
+    StringLiteral => Expr::Terminal(<>),
+    <start:CharLiteral> <inclusive:RangeOp> <end:CharLiteral> => Expr::Range {
+        start,
+        end,
+        inclusive,
+    },
+    <p:UNICODE_PROP> => Expr::UnicodeProp {
+        name: p[3..p.len() - 1].to_string(),
+        negated: &p[1..2] == "P",
+    },
+    "(" <Expr> ")",
+};
+
+Kleene: Kleene = {
+    "*" => Kleene::ZeroOrMore,
+    "+" => Kleene::OneOrMore,
+    "?" => Kleene::ZeroOrOne,
+};
+
+RangeOp: bool = {
+    "..=" => true,
+    ".." => false,
+}
+
+Ident: Symbol = IDENT => interner.intern(<>);
+
+StringLiteral: String = <s:STRING_LITERAL> => s[1..s.len() - 1].to_string();
+
+CharLiteral: String = <s:CHAR_LITERAL> => s[1..s.len() - 1].to_string();
+
+Doc: &'input str = DOC_COMMENT => <>[3..].trim_start();

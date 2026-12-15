@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+indexmap = "2.15.0"
 lalrpop-util = "0.23.2"
+nonmax = "0.5.5"
 
 [build-dependencies]
 lalrpop = "0.23.2"
