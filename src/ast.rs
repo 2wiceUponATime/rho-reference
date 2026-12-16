@@ -1,6 +1,8 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
-use crate::interner::Symbol;
+use unescape_zero_copy::{Unescape, default_escape_sequence};
+
+use crate::{Error, Session, interner::Symbol};
 
 pub struct GrammarFile {
     pub grammar: Grammar,
@@ -30,7 +32,12 @@ pub enum Kleene {
 
 #[derive(Clone, Debug)]
 pub enum Expr {
-    Rep(Box<Self>, Kleene),
+    Any,
+    Rep {
+        inner: Box<Self>,
+        kleene: Kleene,
+        greedy: bool,
+    },
     Alt(Vec<Self>),
     Seq(Vec<Self>),
     Diff {
@@ -66,4 +73,26 @@ impl Expr {
             Self::Seq(seq)
         }
     }
+}
+
+pub fn bake(from: &str, session: &Session, path: impl AsRef<Path>) -> String {
+    if memchr::memchr(b'\\', from.as_bytes()).is_none() {
+        return from.to_string();
+    }
+    let mut out = String::with_capacity(from.len());
+    for res in Unescape::new(default_escape_sequence, from) {
+        match res {
+            Ok('\n') => out.push_str(r"\n"),
+            Ok('\r') => out.push_str(r"\r"),
+            Ok('\t') => out.push_str(r"\t"),
+            Ok('\0') => out.push_str(r"\0"),
+            Ok(c) => out.push(c),
+            Err(e) => session
+                .errors
+                .write()
+                .unwrap()
+                .push(Error::BadEscape(e, path.as_ref().to_path_buf())),
+        }
+    }
+    out
 }

@@ -1,3 +1,5 @@
+//! # Lexical Grammar
+
 /// An ASCII binary digit.
 @ BinaryDigit ::= "0" | "1";
 
@@ -15,6 +17,32 @@
     | "0o" OctalDigit+ ("." OctalDigit*)? AnyNonRawIdent
     | Digit+ ("." Digit*)? AnyNonRawIdent
     | "0x" HexDigit+ ("." HexDigit*)? AnyNonRawIdent;
+
+/// A non-raw string literal, including byte strings and C strings.
+@ StringLiteral ::= ("b" | "c")? "\"" (. - ("\\" | "\"") | "\\" StringEscape)* "\"";
+
+/// A raw string literal, including byte strings, C strings, and guarded raw strings. The number
+/// of hashes on each side must be identical, such as `r"foo"`, `r#"bar"#` or `r###"baz"###`.
+@ RawStringLiteral ::= ("b" | "c")? "r\"" "#"* .*? "\"" "#"*;
+
+@ CharLiteral ::= "b"? "'" (. - "'" | "\\" CharEscape) "'";
+
+/// An escape sequence preceded by a backslash within a char literal.
+@ CharEscape ::=
+    | "'"
+    | "\""
+    | "\\"
+    | "n"
+    | "r"
+    | "t"
+    | "0"
+    | "x" HexDigit HexDigit
+    | "u" "{" HexDigit+ "}";
+
+/// An escape sequence preceded by a backslash within a string literal.
+@ StringEscape ::= CharEscape | "\n";
+
+Literal ::= NumLiteral | StringLiteral | RawStringLiteral;
 
 /// Any identifier not prefixed by `r#`, including keywords and `_`.
 @ AnyNonRawIdent ::= (\p{XID_Start} | "_") \p{XID_Continue}*;

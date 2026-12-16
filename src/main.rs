@@ -25,8 +25,8 @@ mod render;
 
 lalrpop_mod!(grammar);
 
-const SYNTAX_DIR: &'static str = "syntax";
-const SYNTAX_SRC_DIR: &'static str = "syntax/src";
+const SYNTAX_DIR: &str = "syntax";
+const SYNTAX_SRC_DIR: &str = "syntax/src";
 
 #[derive(Debug, thiserror::Error)]
 enum Error {
@@ -56,6 +56,8 @@ enum Error {
         reference: String,
         file: PathBuf,
     },
+    #[error("{0} in {1}")]
+    BadEscape(unescape_zero_copy::Error, PathBuf),
 }
 
 impl From<mdbook_driver::errors::Error> for Error {
@@ -118,7 +120,7 @@ fn resolve_link(
             session.errors.write().unwrap().push(Error::MissingRule {
                 name,
                 reference: session.interner.read().unwrap().get(from).to_string(),
-                file: from_path.as_ref().to_owned(),
+                file: from_path.as_ref().to_path_buf(),
             });
             return None;
         }
@@ -138,7 +140,7 @@ async fn parse_file(path: PathBuf, session: Arc<Session>) -> Result<GrammarFile,
         .await
         .map_err(|e| Error::Io(e, path.clone()))?;
     let grammar = GrammarParser::new()
-        .parse(&session.interner, &src)
+        .parse(&session, &path, &src)
         .map_err(|e| {
             Error::Parse(
                 e.map_token(|t| t.1.to_string())
@@ -176,9 +178,9 @@ async fn main() {
         })
     {
         let session = session.clone();
-        set.spawn(
-            async move { session.ok(parse_file(entry.path().to_owned(), session.clone()).await) },
-        );
+        set.spawn(async move {
+            session.ok(parse_file(entry.path().to_path_buf(), session.clone()).await)
+        });
     }
 
     let mut files = vec![];
@@ -200,7 +202,7 @@ async fn main() {
                 .path
                 .strip_prefix(SYNTAX_SRC_DIR)
                 .expect("walkdir entries are children of root")
-                .to_owned();
+                .to_path_buf();
             (rel, render(file.grammar, &session, &file.path))
         })
         .collect();

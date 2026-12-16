@@ -3,8 +3,8 @@ use std::{fmt::Write, path::Path};
 use pulldown_cmark::{BrokenLink, CowStr, Options, Parser};
 use pulldown_cmark_to_cmark::cmark;
 use railroad::{
-    Choice, Comment, Diagram, Empty, HasAttributes, LabeledBox, Link, Node, NonTerminal, Optional,
-    Repeat, Sequence, Terminal, Theme, attr_name,
+    Choice, Comment, Diagram, Empty, End, HasAttributes, LabeledBox, Link, Node, NonTerminal,
+    Optional, Repeat, Sequence, Start, Terminal, Theme, attr_name,
 };
 
 use crate::{
@@ -15,7 +15,7 @@ use crate::{
 };
 
 const RAILROAD_SCALE: f64 = 1.0;
-const ATOMIC_DOC: &'static str =
+const ATOMIC_DOC: &str =
     "_This rule is atomic&mdash;there is no implicit whitespace between parts._\n\n";
 
 struct RenderCtx<'a> {
@@ -27,11 +27,23 @@ struct RenderCtx<'a> {
 fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
     let render = |expr| render_expr(expr, ctx);
     match expr {
-        Expr::Rep(expr, kleene) => match kleene {
-            Kleene::ZeroOrMore => Box::new(Optional::new(Repeat::new(render(expr), Empty))),
-            Kleene::OneOrMore => Box::new(Repeat::new(render(expr), Empty)),
-            Kleene::ZeroOrOne => Box::new(Optional::new(render(expr))),
-        },
+        Expr::Any => Box::new(Terminal::new("any character".to_string())),
+        Expr::Rep {
+            inner,
+            kleene,
+            greedy,
+        } => {
+            let rep: Box<dyn Node> = match kleene {
+                Kleene::ZeroOrMore => Box::new(Optional::new(Repeat::new(render(inner), Empty))),
+                Kleene::OneOrMore => Box::new(Repeat::new(render(inner), Empty)),
+                Kleene::ZeroOrOne => Box::new(Optional::new(render(inner))),
+            };
+            if *greedy {
+                rep
+            } else {
+                Box::new(LabeledBox::new(rep, Comment::new("ungreedy".to_string())))
+            }
+        }
         Expr::Alt(exprs) => Box::new(Choice::new(exprs.iter().map(render).collect())),
         Expr::Seq(exprs) => Box::new(Sequence::new(exprs.iter().map(render).collect())),
         Expr::Range {
@@ -59,6 +71,7 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
             Sequence::new(vec![
                 Box::new(Comment::new("except".to_string())) as Box<dyn Node>,
                 render(right),
+                Box::new(Empty),
             ]),
         )),
     }
@@ -98,7 +111,12 @@ pub fn render(grammar: Grammar, session: &Session, path: impl AsRef<Path>) -> St
             session.interner.read().unwrap().get(rule.name)
         )
         .unwrap();
-        let mut diag = Diagram::new_with_stylesheet(render_expr(&rule.expr, &ctx), &Theme::Light);
+        let seq = Sequence::new(vec![
+            Box::new(Start) as Box<dyn Node>,
+            render_expr(&rule.expr, &ctx),
+            Box::new(End),
+        ]);
+        let mut diag = Diagram::new_with_stylesheet(seq, &Theme::Light);
         let [w, h] =
             [diag.width(), diag.height()].map(|d| (d as f64 * RAILROAD_SCALE).round() as i64);
         diag.attr(attr_name!("width")).or_insert(w.into());
@@ -106,7 +124,7 @@ pub fn render(grammar: Grammar, session: &Session, path: impl AsRef<Path>) -> St
         write!(
             out,
             "{}{}\n\n{diag}\n\n",
-            rule.atomic.then_some(ATOMIC_DOC).unwrap_or_default(),
+            if rule.atomic { ATOMIC_DOC } else { "" },
             resolve_links(rule.doc, &ctx)
         )
         .unwrap();

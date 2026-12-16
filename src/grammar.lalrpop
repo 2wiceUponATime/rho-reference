@@ -1,11 +1,12 @@
-use std::sync::RwLock;
+use std::path::Path;
 
 use crate::{
-    ast::{Expr, Grammar, Kleene, Rule},
-    interner::{Interner, Symbol},
+    Session,
+    ast::{Expr, Grammar, Kleene, Rule, bake},
+    interner::Symbol,
 };
 
-grammar(interner: &'input RwLock<Interner>);
+grammar(session: &'input Session, path: &'input Path);
 
 match {
     r"///([^/\r\n][^\r\n]*)?" => OUTER_DOC_COMMENT,
@@ -43,11 +44,16 @@ Diff: Expr = {
 }
 
 Rep: Expr = {
-    <e:Atom> <k:Kleene> => Expr::Rep(Box::new(e), k),
+    <e:Atom> <kleene:Kleene> <ungreedy:"?"?> => Expr::Rep {
+        inner: Box::new(e),
+        kleene,
+        greedy: ungreedy.is_none(),
+    },
     Atom,
 };
 
 Atom: Expr = {
+    "." => Expr::Any,
     Ident => Expr::Rule(<>),
     StringLiteral => Expr::Terminal(<>),
     <start:CharLiteral> <inclusive:RangeOp> <end:CharLiteral> => Expr::Range {
@@ -73,11 +79,11 @@ RangeOp: bool = {
     ".." => false,
 }
 
-Ident: Symbol = IDENT => interner.write().unwrap().intern(<>);
+Ident: Symbol = IDENT => session.interner.write().unwrap().intern(<>);
 
-StringLiteral: String = <s:STRING_LITERAL> => s[1..s.len() - 1].to_string();
+StringLiteral: String = <s:STRING_LITERAL> => bake(&s[1..s.len() - 1], session, path);
 
-CharLiteral: String = <s:CHAR_LITERAL> => s[1..s.len() - 1].to_string();
+CharLiteral: String = <s:CHAR_LITERAL> => bake(&s[1..s.len() - 1], session, path);
 
 OuterDoc: &'input str = OUTER_DOC_COMMENT => <>[3..].trim_start();
 

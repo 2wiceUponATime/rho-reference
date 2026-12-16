@@ -1,0 +1,19 @@
+//! # Items
+
+SourceFile ::= Item*;
+
+Item ::= FnDecl;
+
+// TODO: `pub(crate)` and `pub(in ...)` equivalents
+Vis ::= ("pub" ("(" "super" ")")?)?;
+
+// TODO: generics, parameters, and return type
+FnDecl ::= Vis FnQualifiers "fn" Ident "(" ")" (BlockExpression | ";");
+
+// TODO: extern
+FnQualifiers ::= ("const" | "async")? ItemSafety?;
+
+ItemSafety ::= "unsafe" | "safe";
+
+// TODO
+BlockExpression ::= "{" "}";

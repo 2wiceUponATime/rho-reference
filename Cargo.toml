@@ -8,6 +8,7 @@ futures = "0.3.34"
 indexmap = "2.15.0"
 lalrpop-util = "0.23.2"
 mdbook-driver = "0.5.4"
+memchr = "2.8.4"
 nonmax = "0.5.5"
 pathdiff = "0.2.3"
 pulldown-cmark = "0.13.6"
@@ -15,6 +16,7 @@ pulldown-cmark-to-cmark = "23.0.3"
 railroad = "0.4.0"
 thiserror = "2.0.21"
 tokio = { version = "1.54.2", features = ["fs", "macros", "rt-multi-thread"] }
+unescape_zero_copy = "2.4.0"
 walkdir = "3.1.1"
 
 [build-dependencies]

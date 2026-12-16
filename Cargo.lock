@@ -1275,6 +1275,7 @@ dependencies = [
  "lalrpop",
  "lalrpop-util",
  "mdbook-driver",
+ "memchr",
  "nonmax",
  "pathdiff",
  "pulldown-cmark",
@@ -1282,6 +1283,7 @@ dependencies = [
  "railroad",
  "thiserror",
  "tokio",
+ "unescape_zero_copy",
  "walkdir 3.1.1",
 ]
 
@@ -1764,6 +1766,12 @@ name = "ucd-trie"
 version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8f20bdbfc9915686faa18fb5bbe8b4552778505defbf9f12289beefbc44092a6"
+
+[[package]]
+name = "unescape_zero_copy"
+version = "2.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "745c468d775f409baa7ccf0997f0b00672da36145565366ad4a20163b71ad56c"
 
 [[package]]
 name = "unicase"
