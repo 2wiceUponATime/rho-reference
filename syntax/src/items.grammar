@@ -2,18 +2,35 @@
 
 SourceFile ::= Item*;
 
-Item ::= FnDecl;
+Item ::= Use | Mod | FnDecl;
 
-// TODO: `pub(crate)` and `pub(in ...)` equivalents
-Vis ::= ("pub" ("(" "super" ")")?)?;
+Use ::= Vis "use" (UseTreeRoot | "{" (UseTreeRoot ("," UseTreeRoot)* ","?)? "}") ";";
 
-// TODO: generics, parameters, and return type
-FnDecl ::= Vis FnQualifiers "fn" Ident "(" ")" (BlockExpression | ";");
+UseTreeRoot ::= SimplePath (UseTreeGroup | UseAs)?;
 
-// TODO: extern
-FnQualifiers ::= ("const" | "async")? ItemSafety?;
+UseTreeGroup ::= "::" ("{" (UseTree ("," UseTree)* ","?)? "}" | "*");
+
+UseTree ::= SimplePathContinuation (UseTreeGroup | UseAs)? | "*";
+
+UseAs ::= "as" (Ident | "_");
+
+Mod ::= Vis "mod" Ident (";" | "{" SourceFile "}");
+
+// TODO: generics and where clause
+FnDecl ::= Vis FnQualifiers "fn" Ident "(" FnParams? ")" ("->" Type)? (BlockExpression | ";");
+
+FnQualifiers ::= ("const" | "async")? ItemSafety? Extern?;
+
+FnParams ::= (FnParam | SelfParam) ("," FnParam)* ","?;
+
+FnParam ::= Pattern ":" Type;
+
+SelfParam ::= "&"? "mut"? "self";
+
+Extern ::= "extern" (StringLiteral | RawStringLiteral);
+
+Vis ::= ("pub" ("(" ("crate" | "self" | "super" | VisIn) ")")?)?;
+
+VisIn ::= "in" ("crate" | "self" | "super") ("::" SimplePathContinuation)?;
 
 ItemSafety ::= "unsafe" | "safe";
-
-// TODO
-BlockExpression ::= "{" "}";

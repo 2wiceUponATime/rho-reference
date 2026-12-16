@@ -6,6 +6,7 @@ use railroad::{
     Choice, Comment, Diagram, Empty, End, HasAttributes, LabeledBox, Link, Node, NonTerminal,
     Optional, Repeat, Sequence, Start, Terminal, Theme, attr_name,
 };
+use regex::Regex;
 
 use crate::{
     Session,
@@ -46,6 +47,18 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
         }
         Expr::Alt(exprs) => Box::new(Choice::new(exprs.iter().map(render).collect())),
         Expr::Seq(exprs) => Box::new(Sequence::new(exprs.iter().map(render).collect())),
+        Expr::Diff { left, right } => Box::new(LabeledBox::new(
+            render(left),
+            Sequence::new(vec![
+                Box::new(Comment::new("except".to_string())) as Box<dyn Node>,
+                render(right),
+                Box::new(Empty),
+            ]),
+        )),
+        Expr::Not(inner) => Box::new(LabeledBox::new(
+            render(inner),
+            Comment::new("not followed by".to_string()),
+        )),
         Expr::Range {
             start,
             end,
@@ -66,22 +79,28 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
             r"{}Unicode property `{name}`",
             negated.then_some("Not ").unwrap_or_default()
         ))),
-        Expr::Diff { left, right } => Box::new(LabeledBox::new(
-            render(left),
-            Sequence::new(vec![
-                Box::new(Comment::new("except".to_string())) as Box<dyn Node>,
-                render(right),
-                Box::new(Empty),
-            ]),
-        )),
     }
 }
+
+const MARKDOWN_OPTIONS: Options = Options::ENABLE_TABLES
+    .union(Options::ENABLE_FOOTNOTES)
+    .union(Options::ENABLE_STRIKETHROUGH)
+    .union(Options::ENABLE_TASKLISTS)
+    .union(Options::ENABLE_HEADING_ATTRIBUTES)
+    .union(Options::ENABLE_DEFINITION_LIST)
+    .union(Options::ENABLE_GFM);
 
 fn resolve_links(input: String, ctx: &RenderCtx) -> String {
     let parser = Parser::new_with_broken_link_callback(
         &input,
-        Options::empty(),
+        MARKDOWN_OPTIONS,
         Some(|link: BrokenLink| {
+            if !Regex::new(r"(?i)^[a-z_][a-z\d_]*$")
+                .unwrap()
+                .is_match(&link.reference)
+            {
+                return None;
+            }
             let to = ctx
                 .session
                 .interner
@@ -93,7 +112,7 @@ fn resolve_links(input: String, ctx: &RenderCtx) -> String {
         }),
     );
     let mut out = String::new();
-    cmark(parser, &mut out, Options::empty()).unwrap();
+    cmark(parser, &mut out, MARKDOWN_OPTIONS).unwrap();
     out
 }
 

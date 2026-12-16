@@ -44,11 +44,16 @@ Diff: Expr = {
 }
 
 Rep: Expr = {
-    <e:Atom> <kleene:Kleene> <ungreedy:"?"?> => Expr::Rep {
+    <e:Not> <kleene:Kleene> <ungreedy:"?"?> => Expr::Rep {
         inner: Box::new(e),
         kleene,
         greedy: ungreedy.is_none(),
     },
+    Not,
+};
+
+Not: Expr = {
+    "!" <Atom> => Expr::Not(Box::new(<>)),
     Atom,
 };
 
@@ -77,7 +82,7 @@ Kleene: Kleene = {
 RangeOp: bool = {
     "..=" => true,
     ".." => false,
-}
+};
 
 Ident: Symbol = IDENT => session.interner.write().unwrap().intern(<>);
 

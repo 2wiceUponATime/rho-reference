@@ -13,17 +13,17 @@
 @ HexDigit ::= '0'..='9' | 'a'..='f' | 'A'..='F';
 
 @ NumLiteral ::=
-    | "0b" BinaryDigit+ ("." BinaryDigit*)? AnyNonRawIdent
-    | "0o" OctalDigit+ ("." OctalDigit*)? AnyNonRawIdent
+    | "0b" BinaryDigit+ AnyNonRawIdent
+    | "0o" OctalDigit+ AnyNonRawIdent
     | Digit+ ("." Digit*)? AnyNonRawIdent
-    | "0x" HexDigit+ ("." HexDigit*)? AnyNonRawIdent;
+    | "0x" HexDigit+ AnyNonRawIdent;
 
-/// A non-raw string literal, including byte strings and C strings.
-@ StringLiteral ::= ("b" | "c")? "\"" (. - ("\\" | "\"") | "\\" StringEscape)* "\"";
+/// A non-raw string literal, not including byte strings and C strings.
+@ StringLiteral ::= "\"" (. - ("\\" | "\"") | "\\" StringEscape)* "\"";
 
-/// A raw string literal, including byte strings, C strings, and guarded raw strings. The number
-/// of hashes on each side must be identical, such as `r"foo"`, `r#"bar"#` or `r###"baz"###`.
-@ RawStringLiteral ::= ("b" | "c")? "r\"" "#"* .*? "\"" "#"*;
+/// A raw string literal, including guarded raw strings. The number of hashes on each side must be
+/// identical, such as `r"foo"`, `r#"bar"#`, or `r###"baz"###`.
+@ RawStringLiteral ::= "r\"" "#"* .*? "\"" "#"*;
 
 @ CharLiteral ::= "b"? "'" (. - "'" | "\\" CharEscape) "'";
 
@@ -42,7 +42,7 @@
 /// An escape sequence preceded by a backslash within a string literal.
 @ StringEscape ::= CharEscape | "\n";
 
-Literal ::= NumLiteral | StringLiteral | RawStringLiteral;
+@ Literal ::= NumLiteral | (("b" | "c")? (StringLiteral | RawStringLiteral));
 
 /// Any identifier not prefixed by `r#`, including keywords and `_`.
 @ AnyNonRawIdent ::= (\p{XID_Start} | "_") \p{XID_Continue}*;

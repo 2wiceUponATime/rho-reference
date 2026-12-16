@@ -44,6 +44,7 @@ pub enum Expr {
         left: Box<Self>,
         right: Box<Self>,
     },
+    Not(Box<Self>),
     Range {
         start: String,
         end: String,

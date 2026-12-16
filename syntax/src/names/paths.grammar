@@ -1,0 +1,12 @@
+//! # Paths
+
+SimplePath ::= PathRoot ("::" SimplePathContinuation)?;
+
+SimplePathContinuation ::= (Ident "::")* SimplePathStem;
+
+SimplePathStem ::= Ident | "self";
+
+
+/// > [!NOTE]
+/// > `crate` is a placeholder until I decide what Rho packages will be called.
+PathRoot ::= ("::"? Ident) | "crate" | "self" | "super" | "$crate";

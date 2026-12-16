@@ -1281,6 +1281,7 @@ dependencies = [
  "pulldown-cmark",
  "pulldown-cmark-to-cmark",
  "railroad",
+ "regex",
  "thiserror",
  "tokio",
  "unescape_zero_copy",
