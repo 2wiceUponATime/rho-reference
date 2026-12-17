@@ -64,8 +64,8 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
             end,
             inclusive,
         } => Box::new(Terminal::new(format!(
-            "'{start}'..{}'{end}'",
-            inclusive.then_some("=").unwrap_or_default()
+            "{start} {} {end}",
+            if *inclusive { "through" } else { "to" },
         ))),
         &Expr::Rule(sym) => {
             let name = ctx.session.interner.read().unwrap().get(sym).to_string();
@@ -77,7 +77,7 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
         Expr::Terminal(text) => Box::new(Terminal::new(text.clone())),
         Expr::UnicodeProp { name, negated } => Box::new(Terminal::new(format!(
             r"{}Unicode property `{name}`",
-            negated.then_some("Not ").unwrap_or_default()
+            negated.then_some("Not ").unwrap_or_default(),
         ))),
     }
 }
@@ -127,7 +127,7 @@ pub fn render(grammar: Grammar, session: &Session, path: impl AsRef<Path>) -> St
         write!(
             out,
             "## {}\n\n",
-            session.interner.read().unwrap().get(rule.name)
+            session.interner.read().unwrap().get(rule.name),
         )
         .unwrap();
         let seq = Sequence::new(vec![
@@ -144,7 +144,7 @@ pub fn render(grammar: Grammar, session: &Session, path: impl AsRef<Path>) -> St
             out,
             "{}{}\n\n{diag}\n\n",
             if rule.atomic { ATOMIC_DOC } else { "" },
-            resolve_links(rule.doc, &ctx)
+            resolve_links(rule.doc, &ctx),
         )
         .unwrap();
     }

@@ -1,4 +1,32 @@
 {
+    "onEnterRules": [
+        {
+            "beforeText": "^\\s*///([^/\\n].*)?",
+            "action": {
+                "indent": "none",
+                "appendText": "/// "
+            }
+        },
+        {
+            "beforeText": "^\\s*//!.*",
+            "action": {
+                "indent": "none",
+                "appendText": "//! "
+            }
+        },
+        {
+            "beforeText": "::=\\s*$",
+            "action": {
+                "indent": "indent"
+            }
+        },
+        {
+            "beforeText": ";",
+            "action": {
+                "indent": "outdent"
+            }
+        }
+    ],
     "comments": {
         "lineComment": {
             "comment": "//"

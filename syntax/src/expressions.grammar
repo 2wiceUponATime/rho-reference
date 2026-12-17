@@ -1,5 +1,8 @@
 //! # Expressions
 
+BlockExpr ::= "{" Stmt* "}";
+
+Stmt ::= Item | Expr ";";
+
 // TODO
-BlockExpression ::= "{" "}";
- 
+Expr ::= Ident | Literal;

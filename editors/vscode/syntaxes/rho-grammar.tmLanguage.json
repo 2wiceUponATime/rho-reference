@@ -92,6 +92,10 @@
 					"match": "-"
 				},
 				{
+					"name": "keyword.operator.not.rho-grammar",
+					"match": "!"
+				},
+				{
 					"name": "keyword.operator.range.rho-grammar",
 					"match": "\\.\\.=?"
 				},

@@ -58,6 +58,10 @@ pub enum Expr {
     },
 }
 
+pub fn trim_space_prefix(s: &str) -> &str {
+    s.strip_prefix(' ').unwrap_or(s)
+}
+
 impl Expr {
     pub fn from_alt(mut alt: Vec<Self>) -> Self {
         if alt.len() == 1 {

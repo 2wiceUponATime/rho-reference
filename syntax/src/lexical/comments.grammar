@@ -22,8 +22,6 @@
 /// A non-doc block comment that is discarded by the lexer.
 @ BlockComment ::= "/*" !("!" | "*" . - ("*" "/")) BlockCommentTail;
 
-@ BlockCommentTail ::= (BlockCommentChar | NestedBlockComment)*? "*/";
+@ BlockCommentTail ::= (!"/*" . | NestedBlockComment)*? "*/";
 
 @ NestedBlockComment ::= "/*" BlockCommentTail;
-
-@ BlockCommentChar ::= !"/*" .;

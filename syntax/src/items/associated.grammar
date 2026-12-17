@@ -1,0 +1,6 @@
+//! # Associated items
+
+// TODO
+AssociatedItem ::= "TODO";
+
+AssociatedBody ::= "{" InnerAttr* AssociatedItem* "}";

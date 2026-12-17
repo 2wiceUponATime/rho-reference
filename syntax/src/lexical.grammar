@@ -1,4 +1,69 @@
-//! # Lexical Grammar
+//! # Lexical grammar
+
+@ Token ::=
+    | NonCompoundToken
+    | "<="
+    | "=="
+    | "!="
+    | ">="
+    | "&&"
+    | "||"
+    | "<<"
+    | ">>"
+    | "+="
+    | "-="
+    | "*="
+    | "/="
+    | "%="
+    | "^="
+    | "&="
+    | "|="
+    | "<<="
+    | ">>="
+    | ".."
+    | "..."
+    | "..="
+    | "::"
+    | "->"
+    | "<-"
+    | "=>";
+
+/// Any token that is not a compound punctuation token such as `+=`.
+@ NonCompoundToken ::=
+    |";"
+    | ","
+    | "."
+    | "("
+    | ")"
+    | "{"
+    | "}"
+    | "["
+    | "]"
+    | "@"
+    | "#"
+    | "~"
+    | "?"
+    | ":"
+    | "$"
+    | "="
+    | "!"
+    | "<"
+    | ">"
+    | "-"
+    | "&"
+    | "|"
+    | "+"
+    | "*"
+    | "/"
+    | "^"
+    | "%"
+    | AnyIdent
+    | Literal
+    | Lifetime;
+
+DelimTokenTree ::= "(" TokenTree* ")" | "{" TokenTree* "}" | "[" TokenTree* "]";
+
+TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
 /// An ASCII binary digit.
 @ BinaryDigit ::= "0" | "1";
@@ -12,10 +77,12 @@
 /// An ASCII hexadecimal digit.
 @ HexDigit ::= '0'..='9' | 'a'..='f' | 'A'..='F';
 
+@ Exponent ::= "e" ("+" | "-")? Digit+;
+
 @ NumLiteral ::=
     | "0b" BinaryDigit+ AnyNonRawIdent
     | "0o" OctalDigit+ AnyNonRawIdent
-    | Digit+ ("." Digit*)? AnyNonRawIdent
+    | Digit+ ("." Digit*)? Exponent? AnyNonRawIdent
     | "0x" HexDigit+ AnyNonRawIdent;
 
 /// A non-raw string literal, not including byte strings and C strings.

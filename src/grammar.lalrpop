@@ -2,7 +2,7 @@ use std::path::Path;
 
 use crate::{
     Session,
-    ast::{Expr, Grammar, Kleene, Rule, bake},
+    ast::{Expr, Grammar, Kleene, Rule, bake, trim_space_prefix},
     interner::Symbol,
 };
 
@@ -90,6 +90,6 @@ StringLiteral: String = <s:STRING_LITERAL> => bake(&s[1..s.len() - 1], session, 
 
 CharLiteral: String = <s:CHAR_LITERAL> => bake(&s[1..s.len() - 1], session, path);
 
-OuterDoc: &'input str = OUTER_DOC_COMMENT => <>[3..].trim_start();
+OuterDoc: &'input str = OUTER_DOC_COMMENT => trim_space_prefix(&<>[3..]);
 
-InnerDoc: &'input str = INNER_DOC_COMMENT => <>[3..].trim_start();
+InnerDoc: &'input str = INNER_DOC_COMMENT => trim_space_prefix(&<>[3..]);

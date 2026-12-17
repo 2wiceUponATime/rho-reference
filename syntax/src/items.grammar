@@ -1,31 +1,18 @@
 //! # Items
 
-SourceFile ::= Item*;
+SourceFile ::= InnerAttr* Item*;
 
-Item ::= Use | Mod | FnDecl;
+Item ::= OuterAttr* (Use | Mod | FnDecl | StructDecl | Impl);
 
-Use ::= Vis "use" (UseTreeRoot | "{" (UseTreeRoot ("," UseTreeRoot)* ","?)? "}") ";";
+Use ::= Vis "use" (UseTreeRoot | "{" (UseTreeRoot ",")* UseTreeRoot? "}") ";";
 
 UseTreeRoot ::= SimplePath (UseTreeGroup | UseAs)?;
 
-UseTreeGroup ::= "::" ("{" (UseTree ("," UseTree)* ","?)? "}" | "*");
+UseTreeGroup ::= "::" ("{" (UseTree ",")* UseTree? "}" | "*");
 
 UseTree ::= SimplePathContinuation (UseTreeGroup | UseAs)? | "*";
 
 UseAs ::= "as" (Ident | "_");
-
-Mod ::= Vis "mod" Ident (";" | "{" SourceFile "}");
-
-// TODO: generics and where clause
-FnDecl ::= Vis FnQualifiers "fn" Ident "(" FnParams? ")" ("->" Type)? (BlockExpression | ";");
-
-FnQualifiers ::= ("const" | "async")? ItemSafety? Extern?;
-
-FnParams ::= (FnParam | SelfParam) ("," FnParam)* ","?;
-
-FnParam ::= Pattern ":" Type;
-
-SelfParam ::= "&"? "mut"? "self";
 
 Extern ::= "extern" (StringLiteral | RawStringLiteral);
 
