@@ -1,0 +1,83 @@
+div:has(> svg.railroad) {
+  margin-block: 0.5em;
+}
+
+svg.railroad {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right,
+      color-mix(in srgb, var(--fg) 6%, transparent) 1px,
+      transparent 1px),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--fg) 6%, transparent) 1px,
+      transparent 1px);
+  background-size: 15px 15px;
+  max-width: 100%;
+  height: auto;
+}
+
+.railroad rect.railroad_canvas {
+  stroke-width: 0px;
+  fill: none;
+}
+
+.railroad path {
+  stroke-width: 3px;
+  stroke: var(--fg);
+  fill: none;
+}
+
+.railroad .continuation circle,
+.railroad .continuation-start circle,
+.railroad .continuation-end circle {
+  fill: var(--fg);
+  stroke: none;
+}
+
+.railroad .debug {
+  stroke-width: 1px;
+  stroke: red;
+}
+
+.railroad text {
+  font: 14px var(--mono-font);
+  text-anchor: middle;
+  fill: var(--fg);
+}
+
+.railroad .nonterminal text {
+  font-weight: bold;
+}
+
+.railroad a.link:hover text {
+  text-decoration: underline;
+}
+
+.railroad text.comment {
+  font: italic 12px var(--mono-font);
+  fill: var(--icons);
+}
+
+.railroad rect,
+.railroad .annotation>path.annotation-marker {
+  stroke-width: 3px;
+  stroke: var(--fg);
+  fill: var(--quote-bg);
+}
+
+.railroad g.labeledbox>rect,
+.railroad .annotation>path.annotation-connector {
+  stroke-width: 1px;
+  stroke: var(--quote-border);
+  stroke-dasharray: 5px;
+  fill: color-mix(in srgb, var(--links) 12%, transparent);
+}
+
+.railroad .annotation>path.annotation-connector {
+  fill: none;
+}
+
+.railroad .annotation>path.annotation-direction {
+  stroke-width: 2px;
+  stroke: var(--fg);
+}

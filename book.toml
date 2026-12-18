@@ -1,0 +1,5 @@
+[book]
+title = "Rho Reference"
+
+[preprocessor.rho]
+command = "cargo run --quiet -rp mdbook-rho"

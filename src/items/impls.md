@@ -1,11 +1,11 @@
-//! # Implementations
+# Implementations
 
+```grammar
 Impl ::= InherentImpl;
 
 InherentImpl ::= "impl" GenericParams? ImplTail;
 
 TraitImpl ::= "unsafe"? "impl" GenericParams? "!"? TypePath "for" ImplTail;
 
-/// The part of an impl that is after `impl`/`impl[T]` in an inherent impl or after `for` in a
-/// trait impl.
 ImplTail ::= Type WhereClause? AssociatedBody;
+```

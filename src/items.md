@@ -1,18 +1,9 @@
-//! # Items
+# Items
 
+```grammar
 SourceFile ::= InnerAttr* Item*;
 
 Item ::= OuterAttr* (Use | Mod | FnDecl | StructDecl | Impl);
-
-Use ::= Vis "use" (UseTreeRoot | "{" (UseTreeRoot ",")* UseTreeRoot? "}") ";";
-
-UseTreeRoot ::= SimplePath (UseTreeGroup | UseAs)?;
-
-UseTreeGroup ::= "::" ("{" (UseTree ",")* UseTree? "}" | "*");
-
-UseTree ::= SimplePathContinuation (UseTreeGroup | UseAs)? | "*";
-
-UseAs ::= "as" (Ident | "_");
 
 Extern ::= "extern" (StringLiteral | RawStringLiteral);
 
@@ -21,3 +12,4 @@ Vis ::= ("pub" ("(" ("crate" | "self" | "super" | VisIn) ")")?)?;
 VisIn ::= "in" ("crate" | "self" | "super") ("::" SimplePathContinuation)?;
 
 ItemSafety ::= "unsafe" | "safe";
+```

@@ -1,25 +1,13 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use unescape_zero_copy::{Unescape, default_escape_sequence};
 
-use crate::{Error, Session, interner::Symbol};
-
-pub struct GrammarFile {
-    pub grammar: Grammar,
-    pub path: PathBuf,
-}
-
-#[derive(Clone, Debug)]
-pub struct Grammar {
-    pub doc: String,
-    pub rules: Vec<Rule>,
-}
+use crate::interner::Symbol;
 
 #[derive(Clone, Debug)]
 pub struct Rule {
     pub name: Symbol,
     pub expr: Expr,
-    pub doc: String,
     pub atomic: bool,
 }
 
@@ -58,10 +46,6 @@ pub enum Expr {
     },
 }
 
-pub fn trim_space_prefix(s: &str) -> &str {
-    s.strip_prefix(' ').unwrap_or(s)
-}
-
 impl Expr {
     pub fn from_alt(mut alt: Vec<Self>) -> Self {
         if alt.len() == 1 {
@@ -80,7 +64,7 @@ impl Expr {
     }
 }
 
-pub fn bake(from: &str, session: &Session, path: impl AsRef<Path>) -> String {
+pub fn bake(from: &str, path: &Path, emit_errors: bool) -> String {
     if memchr::memchr(b'\\', from.as_bytes()).is_none() {
         return from.to_string();
     }
@@ -92,11 +76,11 @@ pub fn bake(from: &str, session: &Session, path: impl AsRef<Path>) -> String {
             Ok('\t') => out.push_str(r"\t"),
             Ok('\0') => out.push_str(r"\0"),
             Ok(c) => out.push(c),
-            Err(e) => session
-                .errors
-                .write()
-                .unwrap()
-                .push(Error::BadEscape(e, path.as_ref().to_path_buf())),
+            Err(e) => {
+                if emit_errors {
+                    eprintln!("{e} in {}", path.display())
+                }
+            }
         }
     }
     out

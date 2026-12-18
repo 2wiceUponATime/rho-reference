@@ -1,6 +1,7 @@
-//! # Associated items
+# Associated items
 
-// TODO
+```grammar
 AssociatedItem ::= "TODO";
 
 AssociatedBody ::= "{" InnerAttr* AssociatedItem* "}";
+```

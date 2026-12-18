@@ -1,14 +1,16 @@
-//! # Functions
+# Functions
 
-/// A function declaration.
-/// 
-/// **Example**
-///
-/// ```rust
-/// fn main() {
-///     println!("Hello, World!");
-/// }
-/// ```
+A function declaration.
+
+## Example
+
+```rust
+fn main() {
+    println!("Hello, World!");
+}
+```
+
+```grammar
 FnDecl ::= FnHeader (BlockExpr | ";");
 
 FnHeader ::= Vis FnQualifiers "fn" Ident GenericParams? "(" FnParams? ")" ("->" Type)? WhereClause?;
@@ -24,3 +26,4 @@ SelfParam ::= OuterAttr* (ShorthandSelf | TypedSelf);
 ShorthandSelf ::= ("&" Lifetime?)? "mut"? "self";
 
 TypedSelf ::= "mut"? "self" ":" Type;
+```

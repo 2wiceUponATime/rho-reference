@@ -1,17 +1,14 @@
-use std::path::Path;
+use std::{cell::RefCell, path::Path};
 
 use crate::{
     Session,
-    ast::{Expr, Grammar, Kleene, Rule, bake, trim_space_prefix},
+    ast::{Expr, Kleene, Rule, bake},
     interner::Symbol,
 };
 
-grammar(session: &'input Session, path: &'input Path);
+grammar(session: &'input RefCell<Session>, path: &'input Path, emit_errors: bool);
 
 match {
-    r"///([^/\r\n][^\r\n]*)?" => OUTER_DOC_COMMENT,
-    r"//![^\r\n]*" => INNER_DOC_COMMENT,
-} else {
     r"\s+" => {},
     r"//[^\r\n]*" => {},
     r"/\*([^\*]|\*+[^*/])*\*+/" => {},
@@ -22,15 +19,11 @@ match {
     _
 }
 
-pub Grammar: Grammar = <doc:InnerDoc*> <rules:Rule*> => Grammar {
-    doc: doc.join("\n"),
-    rules,
-};
+pub Grammar: Vec<Rule> = Rule*;
 
-Rule: Rule = <doc:OuterDoc*> <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" => Rule {
+Rule: Rule = <atomic:"@"?> <name:Ident> "::=" <expr:Expr> ";" => Rule {
     name,
     expr,
-    doc: doc.join("\n"),
     atomic: atomic.is_some(),
 };
 
@@ -84,12 +77,8 @@ RangeOp: bool = {
     ".." => false,
 };
 
-Ident: Symbol = IDENT => session.interner.write().unwrap().intern(<>);
+Ident: Symbol = IDENT => session.borrow_mut().interner.intern(<>);
 
-StringLiteral: String = <s:STRING_LITERAL> => bake(&s[1..s.len() - 1], session, path);
+StringLiteral: String = <s:STRING_LITERAL> => bake(&s[1..s.len() - 1], path, emit_errors);
 
-CharLiteral: String = <s:CHAR_LITERAL> => bake(&s[1..s.len() - 1], session, path);
-
-OuterDoc: &'input str = OUTER_DOC_COMMENT => trim_space_prefix(&<>[3..]);
-
-InnerDoc: &'input str = INNER_DOC_COMMENT => trim_space_prefix(&<>[3..]);
+CharLiteral: String = <s:CHAR_LITERAL> => bake(&s[1..s.len() - 1], path, emit_errors);

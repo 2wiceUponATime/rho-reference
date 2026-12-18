@@ -10,24 +10,13 @@
     "Programming Languages"
   ],
   "contributes": {
-    "languages": [
-      {
-        "id": "rho-grammar",
-        "aliases": [
-          "Rho Grammar",
-          "rho-grammar"
-        ],
-        "extensions": [
-          ".grammar"
-        ],
-        "configuration": "./language-configuration.json"
-      }
-    ],
     "grammars": [
       {
-        "language": "rho-grammar",
-        "scopeName": "source.rho-grammar",
-        "path": "./syntaxes/rho-grammar.tmLanguage.json"
+        "scopeName": "markdown.rho-grammar.injection",
+        "path": "./syntaxes/rho-grammar.tmLanguage.json",
+        "injectTo": [
+          "text.html.markdown"
+        ]
       }
     ]
   }

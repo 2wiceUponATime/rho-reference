@@ -1,5 +1,6 @@
-//! # Types
+# Types
 
+```grammar
 /* TODO: const params */
 
 // TODO
@@ -29,3 +30,4 @@ TraitBound ::= "?"? TypePath | "(" "?"? TypePath ")";
 UseBound ::= "use" "[" (UseBoundArg ",")* UseBoundArg? "]";
 
 UseBoundArg ::= Lifetime | Ident | "Self";
+```

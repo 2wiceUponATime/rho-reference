@@ -1,4 +1,11 @@
-//! # Lexical grammar
+# Lexical grammar
+
+## Tokens
+
+```grammar
+DelimTokenTree ::= "(" TokenTree* ")" | "{" TokenTree* "}" | "[" TokenTree* "]";
+
+TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
 @ Token ::=
     | NonCompoundToken
@@ -28,7 +35,6 @@
     | "<-"
     | "=>";
 
-/// Any token that is not a compound punctuation token such as `+=`.
 @ NonCompoundToken ::=
     |";"
     | ","
@@ -61,30 +67,38 @@
     | Literal
     | Lifetime;
 
-DelimTokenTree ::= "(" TokenTree* ")" | "{" TokenTree* "}" | "[" TokenTree* "]";
+@ Lifetime ::= "'" AnyIdent;
+```
 
-TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
+## Literals
 
-/// An ASCII binary digit.
-@ BinaryDigit ::= "0" | "1";
+```grammar
+@ Literal ::= NumLiteral | (("b" | "c")? (StringLiteral | RawStringLiteral));
+```
 
-/// An ASCII octal digit.
-@ OctalDigit ::= '0'..='7';
+### Numbers
 
-/// An ASCII decimal digit.
-@ Digit ::= '0'..='9';
-
-/// An ASCII hexadecimal digit.
-@ HexDigit ::= '0'..='9' | 'a'..='f' | 'A'..='F';
-
-@ Exponent ::= "e" ("+" | "-")? Digit+;
-
+```grammar
 @ NumLiteral ::=
     | "0b" BinaryDigit+ AnyNonRawIdent
     | "0o" OctalDigit+ AnyNonRawIdent
     | Digit+ ("." Digit*)? Exponent? AnyNonRawIdent
     | "0x" HexDigit+ AnyNonRawIdent;
 
+@ Exponent ::= "e" ("+" | "-")? Digit+;
+
+@ BinaryDigit ::= "0" | "1";
+
+@ OctalDigit ::= '0'..='7';
+
+@ Digit ::= '0'..='9';
+
+@ HexDigit ::= '0'..='9' | 'a'..='f' | 'A'..='F';
+```
+
+### String literals
+
+```grammar
 /// A non-raw string literal, not including byte strings and C strings.
 @ StringLiteral ::= "\"" (. - ("\\" | "\"") | "\\" StringEscape)* "\"";
 
@@ -108,9 +122,11 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
 /// An escape sequence preceded by a backslash within a string literal.
 @ StringEscape ::= CharEscape | "\n";
+```
 
-@ Literal ::= NumLiteral | (("b" | "c")? (StringLiteral | RawStringLiteral));
+## Identifiers
 
+```grammar
 /// Any identifier not prefixed by `r#`, including keywords and `_`.
 @ AnyNonRawIdent ::= (\p{XID_Start} | "_") \p{XID_Continue}*;
 
@@ -160,6 +176,36 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
 /// An identifier that is not `_` or a [Keyword].
 @ Ident ::= AnyIdent - ("_" | Keyword);
+```
 
-/// A lifetime or label.
-@ Lifetime ::= "'" AnyIdent;
+## Comments
+
+```grammar
+@ LineComment ::= "//" !("!" | "/" . - "/") LineCommentTail;
+
+@ LineCommentTail ::= (. - "\n")*;
+
+@ BlockComment ::= "/*" !("!" | "*" . - ("*" | "/")) BlockCommentTail;
+
+@ NestedBlockComment ::= "/*" BlockCommentTail;
+
+@ BlockCommentTail ::= (!"/*" . | NestedBlockComment)*? "*/";
+```
+
+### Doc comments
+
+A doc comment is equivalent to a `#[doc = "..."]` attribute.
+
+```grammar
+@ OuterDocComment ::= OuterDocLineComment | OuterDocBlockComment;
+
+@ InnerDocComment ::= InnerDocLineComment | InnerDocBlockComment;
+
+@ OuterDocLineComment ::= "///" !"/" LineCommentTail;
+
+@ InnerDocLineComment ::= "//!" LineCommentTail;
+
+@ OuterDocBlockComment ::= "/**" !("*" | "/") BlockCommentTail;
+
+@ InnerDocBlockComment ::= "/*!" BlockCommentTail;
+```

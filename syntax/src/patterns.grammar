@@ -1,4 +1,0 @@
-//! # Patterns
-
-// TODO
-Pattern ::= Ident | "_";

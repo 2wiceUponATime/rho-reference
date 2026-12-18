@@ -1,5 +1,11 @@
-//! # Paths
+# Names
 
+## Paths
+
+> [!NOTE]
+> `crate` is a placeholder until I decide what Rho packages will be called.
+
+```grammar
 SimplePath ::= PathRoot ("::" SimplePathContinuation)?;
 
 SimplePathSegments ::= (Ident "::") Ident;
@@ -12,12 +18,7 @@ TypePath ::= (TypePathRoot "::")? TypePathSegment ("::" TypePathSegment)*;
 
 TypePathSegment ::= Ident ("::"? GenericArgs)?;
 
-/// > [!NOTE]
-/// > `crate` is a placeholder until I decide what Rho packages will be called.
 PathRoot ::= ("::"? Ident) | "crate" | "self" | "super" | "$crate";
 
-/// Any identifier that is valid at the beginning of a type path. For example:
-/// ```rust
-/// trait Foo: crate::A + self::B + super::C + lib::D + ::lib::E {}
-/// ```
 TypePathRoot ::= PathRoot | "Self";
+```
