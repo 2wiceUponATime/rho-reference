@@ -3,9 +3,9 @@
 ```grammar
 Impl ::= InherentImpl;
 
-InherentImpl ::= "impl" GenericParams? ImplTail;
+InherentImpl ::= "impl" GenericParams? \
+        Type WhereClause? AssociatedBody;
 
-TraitImpl ::= "unsafe"? "impl" GenericParams? "!"? TypePath "for" ImplTail;
-
-ImplTail ::= Type WhereClause? AssociatedBody;
+TraitImpl ::= "unsafe"? "impl" GenericParams? "!"? \
+    TypePath "for" Type WhereClause? AssociatedBody;
 ```

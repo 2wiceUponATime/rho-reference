@@ -1,13 +1,13 @@
 # Structs
 
 ```grammar
-StructDecl ::= Vis "struct" Ident GenericParams? (StructFields | TupleStructFields? ";");
+StructDecl ::= Vis "struct" Ident GenericParams? (StructFields | TupleFields? ";");
 
 StructFields ::= "{" (StructField ",")* StructField? "}";
 
 StructField ::= OuterAttr* Vis Ident ":" Type;
 
-TupleStructFields ::= "(" (TupleStructField ",")* TupleStructField? ")";
+TupleFields ::= "(" (TupleField ",")* TupleField? ")";
 
-TupleStructField ::= OuterAttr* Type;
+TupleField ::= OuterAttr* Type;
 ```

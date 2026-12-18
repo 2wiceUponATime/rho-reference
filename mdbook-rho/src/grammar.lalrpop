@@ -52,6 +52,7 @@ Not: Expr = {
 
 Atom: Expr = {
     "." => Expr::Any,
+    "\\" => Expr::Break,
     Ident => Expr::Rule(<>),
     StringLiteral => Expr::Terminal(<>),
     <start:CharLiteral> <inclusive:RangeOp> <end:CharLiteral> => Expr::Range {

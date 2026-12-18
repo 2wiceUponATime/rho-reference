@@ -2,12 +2,14 @@
 
 ## Tokens
 
+A token tree is a list of tokens with balanced delimiters.
+
 ```grammar
 DelimTokenTree ::= "(" TokenTree* ")" | "{" TokenTree* "}" | "[" TokenTree* "]";
 
 TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
-@ Token ::=
+Token ::=
     | NonCompoundToken
     | "<="
     | "=="
@@ -35,7 +37,7 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
     | "<-"
     | "=>";
 
-@ NonCompoundToken ::=
+NonCompoundToken ::=
     |";"
     | ","
     | "."
@@ -66,14 +68,12 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
     | AnyIdent
     | Literal
     | Lifetime;
-
-@ Lifetime ::= "'" AnyIdent;
 ```
 
 ## Literals
 
 ```grammar
-@ Literal ::= NumLiteral | (("b" | "c")? (StringLiteral | RawStringLiteral));
+@ Literal ::= NumLiteral | (("b" | "c")? (StringLiteral | RawStringLiteral)) | "true" | "false";
 ```
 
 ### Numbers
@@ -99,16 +99,12 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 ### String literals
 
 ```grammar
-/// A non-raw string literal, not including byte strings and C strings.
 @ StringLiteral ::= "\"" (. - ("\\" | "\"") | "\\" StringEscape)* "\"";
 
-/// A raw string literal, including guarded raw strings. The number of hashes on each side must be
-/// identical, such as `r"foo"`, `r#"bar"#`, or `r###"baz"###`.
 @ RawStringLiteral ::= "r\"" "#"* .*? "\"" "#"*;
 
 @ CharLiteral ::= "b"? "'" (. - "'" | "\\" CharEscape) "'";
 
-/// An escape sequence preceded by a backslash within a char literal.
 @ CharEscape ::=
     | "'"
     | "\""
@@ -120,20 +116,16 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
     | "x" HexDigit HexDigit
     | "u" "{" HexDigit+ "}";
 
-/// An escape sequence preceded by a backslash within a string literal.
 @ StringEscape ::= CharEscape | "\n";
 ```
 
 ## Identifiers
 
 ```grammar
-/// Any identifier not prefixed by `r#`, including keywords and `_`.
 @ AnyNonRawIdent ::= (\p{XID_Start} | "_") \p{XID_Continue}*;
 
-/// Any identifier, including keywords and `_`.
 @ AnyIdent ::= "r#"? AnyNonRawIdent;
 
-/// Reserved words that are not allowed as variable names, field names, etc.
 @ Keyword ::=
     | "as"
     | "async"
@@ -174,8 +166,9 @@ TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
     | "where"
     | "while";
 
-/// An identifier that is not `_` or a [Keyword].
 @ Ident ::= AnyIdent - ("_" | Keyword);
+
+@ Lifetime ::= "'" AnyIdent;
 ```
 
 ## Comments

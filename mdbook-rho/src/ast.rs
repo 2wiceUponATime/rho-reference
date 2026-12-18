@@ -1,4 +1,4 @@
-use std::path::Path;
+use std::{fmt::Debug, path::Path};
 
 use unescape_zero_copy::{Unescape, default_escape_sequence};
 
@@ -44,6 +44,7 @@ pub enum Expr {
         name: String,
         negated: bool,
     },
+    Break,
 }
 
 impl Expr {

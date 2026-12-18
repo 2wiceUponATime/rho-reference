@@ -5,7 +5,7 @@ use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use pulldown_cmark_to_cmark::cmark;
 use railroad::{
     Choice, Comment, Diagram, Empty, HasAttributes, LabeledBox, Link, Node, NonTerminal, Optional,
-    Repeat, Sequence, SimpleEnd, SimpleStart, Terminal, VerticalGrid, attr_name,
+    Repeat, Sequence, SimpleEnd, SimpleStart, Stack, Terminal, VerticalGrid, attr_name,
 };
 
 use crate::{
@@ -45,7 +45,21 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
             }
         }
         Expr::Alt(exprs) => Box::new(Choice::new(exprs.iter().map(render).collect())),
-        Expr::Seq(exprs) => Box::new(Sequence::new(exprs.iter().map(render).collect())),
+        Expr::Seq(exprs) => {
+            let mut lines = vec![vec![]];
+            for e in exprs {
+                if matches!(e, Expr::Break) {
+                    lines.push(vec![]);
+                } else {
+                    lines.last_mut().unwrap().push(render(e));
+                }
+            }
+            if lines.len() == 1 {
+                Box::new(Sequence::new(lines.pop().unwrap()))
+            } else {
+                Box::new(Stack::new(lines.into_iter().map(Sequence::new).collect()))
+            }
+        }
         Expr::Diff { left, right } => Box::new(LabeledBox::new(
             render(left),
             Sequence::new(vec![
@@ -81,6 +95,7 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
             r"{}Unicode property `{name}`",
             negated.then_some("Not ").unwrap_or_default(),
         ))),
+        Expr::Break => Box::new(Empty),
     }
 }
 

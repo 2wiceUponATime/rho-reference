@@ -13,6 +13,7 @@
 			"begin": "(^|\\G)(\\s*)(`{3,}|~{3,})\\s*(?i:(grammar))(\\s+[^`~]*)?$",
 			"end": "(^|\\G)\\2\\3\\s*$",
 			"name": "markup.fenced_code.block.markdown",
+			"contentName": "meta.embedded.block.rho-grammar",
 			"patterns": [
 				{
 					"include": "#comments"

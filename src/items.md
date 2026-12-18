@@ -3,7 +3,17 @@
 ```grammar
 SourceFile ::= InnerAttr* Item*;
 
-Item ::= OuterAttr* (Use | Mod | FnDecl | StructDecl | Impl);
+Item ::= OuterAttr* (
+    | Mod
+    | Use
+    | FnDecl
+    | TypeAlias
+    | StructDecl
+    | Enum
+    | ConstDecl
+    | StaticDecl
+    | Trait
+    | Impl);
 
 Extern ::= "extern" (StringLiteral | RawStringLiteral);
 

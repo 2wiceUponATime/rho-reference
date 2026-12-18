@@ -1,4 +1,4 @@
-# Use declarationa
+# Use declarations
 
 ```grammar
 Use ::= Vis "use" (UseTreeRoot | "{" (UseTreeRoot ",")* UseTreeRoot? "}") ";";

@@ -4,19 +4,10 @@
 /* TODO: const params */
 
 // TODO
-Type ::= Ident | "!" | "_";
+Type ::= TypeNoBounds;
 
 // TODO
-GenericParams ::= "[" (GenericParam ",")* GenericParam? "]";
-
-GenericParam ::= Ident (":" Bounds)? | Lifetime (":" LifetimeBounds)?;
-
-GenericArgs ::= "[" (Type ",")* Type? "]";
-
-// TODO
-WhereClause ::= "where" (WhereClauseItem ",")* WhereClauseItem?;
-
-WhereClauseItem ::= Type ":" Bounds? | Lifetime ":" LifetimeBounds;
+TypeNoBounds ::= Ident | "!" | "_";
 
 Bounds ::= Bound ("+" Bound)* "+"?;
 
