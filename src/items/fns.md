@@ -4,16 +4,22 @@ A function declaration.
 
 ## Example
 
-```rust
+<!-- TODO: syntax highlighting -->
+
+```rho
 fn main() {
     println!("Hello, World!");
+}
+
+fn print[T: Display](t: T) {
+    println!("{t}");
 }
 ```
 
 ```grammar
-FnDecl ::= FnHeader (BlockExpr | ";");
+FnDecl ::= Vis FnHeader BlockExpr;
 
-FnHeader ::= Vis FnQualifiers "fn" Ident GenericParams? "(" FnParams? ")" ("->" Type)? WhereClause?;
+FnHeader ::= FnQualifiers "fn" Ident GenericParams? "(" FnParams? ")" ("->" Type)? WhereClause?;
 
 FnQualifiers ::= ("const" | "async")? ItemSafety? Extern?;
 

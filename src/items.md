@@ -4,16 +4,17 @@
 SourceFile ::= InnerAttr* Item*;
 
 Item ::= OuterAttr* (
-    | Mod
-    | Use
-    | FnDecl
-    | TypeAlias
-    | StructDecl
-    | Enum
-    | ConstDecl
-    | StaticDecl
-    | Trait
-    | Impl);
+  | Mod
+  | Use
+  | FnDecl
+  | TypeAlias
+  | StructDecl
+  | Enum
+  | ConstDecl
+  | StaticDecl
+  | Trait
+  | Impl
+  | MacroInvocationSemi);
 
 Extern ::= "extern" (StringLiteral | RawStringLiteral);
 

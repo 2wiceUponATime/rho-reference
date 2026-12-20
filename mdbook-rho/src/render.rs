@@ -1,8 +1,5 @@
 use std::{cell::RefCell, fmt::Write, path::Path};
 
-use mdbook_driver::book::Chapter;
-use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
-use pulldown_cmark_to_cmark::cmark;
 use railroad::{
     Choice, Comment, Diagram, Empty, HasAttributes, LabeledBox, Link, Node, NonTerminal, Optional,
     Repeat, Sequence, SimpleEnd, SimpleStart, Stack, Terminal, VerticalGrid, attr_name,
@@ -11,7 +8,6 @@ use railroad::{
 use crate::{
     Session,
     ast::{Expr, Kleene, Rule},
-    grammar::GrammarParser,
     interner::Symbol,
     resolve_link,
 };
@@ -99,15 +95,7 @@ fn render_expr(expr: &Expr, ctx: &RenderCtx) -> Box<dyn Node> {
     }
 }
 
-pub const CMARK_OPTIONS: Options = Options::ENABLE_TABLES
-    .union(Options::ENABLE_FOOTNOTES)
-    .union(Options::ENABLE_STRIKETHROUGH)
-    .union(Options::ENABLE_TASKLISTS)
-    .union(Options::ENABLE_HEADING_ATTRIBUTES)
-    .union(Options::ENABLE_DEFINITION_LIST)
-    .union(Options::ENABLE_GFM);
-
-fn render_grammar(rules: Vec<Rule>, path: &Path, session: &RefCell<Session>) -> String {
+pub fn render_grammar(rules: Vec<Rule>, path: &Path, session: &RefCell<Session>) -> String {
     let mut out = "\n\n".to_string();
 
     for rule in rules {
@@ -143,51 +131,4 @@ fn render_grammar(rules: Vec<Rule>, path: &Path, session: &RefCell<Session>) -> 
         write!(out, "<div>{diag}</div>").unwrap();
     }
     out
-}
-
-pub fn render_rules(ch: &mut Chapter, session: &RefCell<Session>) {
-    let Some(source_path) = &ch.source_path else {
-        return;
-    };
-    let parser = Parser::new_ext(&ch.content, CMARK_OPTIONS);
-    let mut current_block = String::new();
-    let mut in_grammar_block = false;
-
-    let events = parser.filter_map(|event| {
-        match &event {
-            Event::Start(Tag::CodeBlock(CodeBlockKind::Fenced(info))) => {
-                let lang = info
-                    .split(|c: char| c.is_whitespace() || c == ',')
-                    .next()
-                    .unwrap_or("");
-                if lang.eq_ignore_ascii_case("grammar") {
-                    current_block = String::new();
-                    in_grammar_block = true;
-                    return None;
-                }
-            }
-            Event::Text(text) if in_grammar_block => {
-                current_block.push_str(text);
-                return None;
-            }
-            Event::End(TagEnd::CodeBlock) if in_grammar_block => {
-                in_grammar_block = false;
-                // TODO: avoid re-parsing
-                return GrammarParser::new()
-                    .parse(session, source_path, false, &current_block)
-                    .ok()
-                    .map(|rules| Event::Html(render_grammar(rules, source_path, session).into()));
-            }
-            _ => {}
-        }
-        Some(event)
-    });
-
-    const STYLE: &str = concat!("<style>", include_str!("railroad.css"), "</style>\n\n");
-
-    let mut out = String::with_capacity(STYLE.len() + ch.content.len());
-    out.push_str(STYLE);
-
-    cmark(events, &mut out, CMARK_OPTIONS).unwrap();
-    ch.content = out;
 }

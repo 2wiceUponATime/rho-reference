@@ -2,7 +2,10 @@
 
 # Grammar
 
+  <!-- TODO: extern blocks -->
+
 - [Lexical grammar](lexical.md)
+- [Macros](macros.md)
 - [Items](items.md)
   - [Modules](items/modules.md)
   - [Use declarations](items/use.md)
@@ -15,10 +18,9 @@
   - [Traits](items/traits.md)
   - [Implementations](items/impls.md)
   - [Generic parameters](items/generics.md)
-  - [Associated items](items/associated.md)
 - [Attributes](attributes.md)
 - [Statements](stmts.md)
   - [Expressions](stmts/exprs.md)
 - [Patterns](patterns.md)
 - [Types](types.md)
-- [Names](names.md)
+- [Paths](paths.md)

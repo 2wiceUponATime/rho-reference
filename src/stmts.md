@@ -1,6 +1,9 @@
 # Statements
 
 ```grammar
-// TODO: `let`
-Stmt ::= Item | ExprWithoutBlock ";" | ExprWithBlock ";"?;
+Stmt ::= Item | Let | ExprWithoutBlock ";" | ExprWithBlock ";"?;
+
+Let ::= OuterAttr* "let" PatternNoTopAlt (":" Type)? ("=" (Expr | LetElseInit))? ";";
+
+LetElseInit ::= (Expr - (Token* "}")) "else" BlockExprNoInnerAttrs;
 ```

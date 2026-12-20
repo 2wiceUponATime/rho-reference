@@ -3,11 +3,23 @@
 ```grammar
 /* TODO: const params */
 
-// TODO
-Type ::= TypeNoBounds;
+Type ::=
+  | TypeNoBounds
+  | "impl" Bounds
+  | "dyn" Bounds;
 
-// TODO
-TypeNoBounds ::= Ident | "!" | "_";
+// TODO: fn types
+TypeNoBounds ::=
+  | "(" (Type ",")* Type? ")"
+  | "impl" TraitBound
+  | "dyn" TraitBound
+  | TypePath
+  | "!"
+  | "*" ("mut" | "const") TypeNoBounds
+  | "&" Lifetime? "mut"? TypeNoBounds
+  | "_"
+  | QualifiedPathInType
+  | MacroInvocation;
 
 Bounds ::= Bound ("+" Bound)* "+"?;
 

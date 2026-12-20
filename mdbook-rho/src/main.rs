@@ -58,26 +58,25 @@ fn resolve_link(
 
 fn main() {
     let args: Vec<_> = env::args().collect();
-    let pre = RhoPreprocessor;
 
     if args.get(1).is_some_and(|arg| arg == "supports") {
         let renderer = args.get(2).map(String::as_str).unwrap_or("");
-        if pre.supports_renderer(renderer).unwrap_or(false) {
+        if RhoPreprocessor.supports_renderer(renderer).unwrap_or(false) {
             process::exit(0);
         } else {
             process::exit(1);
         }
     }
 
-    if let Err(e) = run(pre) {
+    if let Err(e) = run() {
         eprintln!("{e}");
         process::exit(1);
     }
 }
 
-fn run(pre: impl Preprocessor) -> Result<()> {
+fn run() -> Result<()> {
     let (ctx, book) = parse_input(io::stdin())?;
-    let book = pre.run(&ctx, book)?;
+    let book = RhoPreprocessor.run(&ctx, book)?;
     serde_json::to_writer(io::stdout(), &book)?;
     Ok(())
 }

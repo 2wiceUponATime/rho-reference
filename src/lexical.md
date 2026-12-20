@@ -10,64 +10,64 @@ DelimTokenTree ::= "(" TokenTree* ")" | "{" TokenTree* "}" | "[" TokenTree* "]";
 TokenTree ::= DelimTokenTree | Token - ("(" | ")" | "{" | "}" | "[" | "]");
 
 Token ::=
-    | NonCompoundToken
-    | "<="
-    | "=="
-    | "!="
-    | ">="
-    | "&&"
-    | "||"
-    | "<<"
-    | ">>"
-    | "+="
-    | "-="
-    | "*="
-    | "/="
-    | "%="
-    | "^="
-    | "&="
-    | "|="
-    | "<<="
-    | ">>="
-    | ".."
-    | "..."
-    | "..="
-    | "::"
-    | "->"
-    | "<-"
-    | "=>";
+  | NonCompoundToken
+  | "<="
+  | "=="
+  | "!="
+  | ">="
+  | "&&"
+  | "||"
+  | "<<"
+  | ">>"
+  | "+="
+  | "-="
+  | "*="
+  | "/="
+  | "%="
+  | "^="
+  | "&="
+  | "|="
+  | "<<="
+  | ">>="
+  | ".."
+  | "..."
+  | "..="
+  | "::"
+  | "->"
+  | "<-"
+  | "=>";
 
 NonCompoundToken ::=
-    |";"
-    | ","
-    | "."
-    | "("
-    | ")"
-    | "{"
-    | "}"
-    | "["
-    | "]"
-    | "@"
-    | "#"
-    | "~"
-    | "?"
-    | ":"
-    | "$"
-    | "="
-    | "!"
-    | "<"
-    | ">"
-    | "-"
-    | "&"
-    | "|"
-    | "+"
-    | "*"
-    | "/"
-    | "^"
-    | "%"
-    | AnyIdent
-    | Literal
-    | Lifetime;
+  | ";"
+  | ","
+  | "."
+  | "("
+  | ")"
+  | "{"
+  | "}"
+  | "["
+  | "]"
+  | "@"
+  | "#"
+  | "~"
+  | "?"
+  | ":"
+  | "$"
+  | "="
+  | "!"
+  | "<"
+  | ">"
+  | "-"
+  | "&"
+  | "|"
+  | "+"
+  | "*"
+  | "/"
+  | "^"
+  | "%"
+  | AnyIdent
+  | Literal
+  | Lifetime;
 ```
 
 ## Literals
@@ -80,10 +80,10 @@ NonCompoundToken ::=
 
 ```grammar
 @ NumLiteral ::=
-    | "0b" BinaryDigit+ AnyNonRawIdent
-    | "0o" OctalDigit+ AnyNonRawIdent
-    | Digit+ ("." Digit*)? Exponent? AnyNonRawIdent
-    | "0x" HexDigit+ AnyNonRawIdent;
+  | "0b" BinaryDigit+ AnyNonRawIdent
+  | "0o" OctalDigit+ AnyNonRawIdent
+  | Digit+ ("." Digit*)? Exponent? AnyNonRawIdent
+  | "0x" HexDigit+ AnyNonRawIdent;
 
 @ Exponent ::= "e" ("+" | "-")? Digit+;
 
@@ -106,15 +106,15 @@ NonCompoundToken ::=
 @ CharLiteral ::= "b"? "'" (. - "'" | "\\" CharEscape) "'";
 
 @ CharEscape ::=
-    | "'"
-    | "\""
-    | "\\"
-    | "n"
-    | "r"
-    | "t"
-    | "0"
-    | "x" HexDigit HexDigit
-    | "u" "{" HexDigit+ "}";
+  | "'"
+  | "\""
+  | "\\"
+  | "n"
+  | "r"
+  | "t"
+  | "0"
+  | "x" HexDigit HexDigit
+  | "u" "{" HexDigit+ "}";
 
 @ StringEscape ::= CharEscape | "\n";
 ```
@@ -127,44 +127,44 @@ NonCompoundToken ::=
 @ AnyIdent ::= "r#"? AnyNonRawIdent;
 
 @ Keyword ::=
-    | "as"
-    | "async"
-    | "await"
-    | "break"
-    | "const"
-    | "continue"
-    | "crate"
-    | "dyn"
-    | "else"
-    | "enum"
-    | "extern"
-    | "false"
-    | "fn"
-    | "for"
-    | "if"
-    | "impl"
-    | "in"
-    | "let"
-    | "loop"
-    | "match"
-    | "mod"
-    | "move"
-    | "mut"
-    | "pub"
-    | "ref"
-    | "return"
-    | "self"
-    | "Self"
-    | "static"
-    | "struct"
-    | "super"
-    | "trait"
-    | "true"
-    | "type"
-    | "unsafe"
-    | "use"
-    | "where"
-    | "while";
+  | "as"
+  | "async"
+  | "await"
+  | "break"
+  | "const"
+  | "continue"
+  | "crate"
+  | "dyn"
+  | "else"
+  | "enum"
+  | "extern"
+  | "false"
+  | "fn"
+  | "for"
+  | "if"
+  | "impl"
+  | "in"
+  | "let"
+  | "loop"
+  | "match"
+  | "mod"
+  | "move"
+  | "mut"
+  | "pub"
+  | "ref"
+  | "return"
+  | "self"
+  | "Self"
+  | "static"
+  | "struct"
+  | "super"
+  | "trait"
+  | "true"
+  | "type"
+  | "unsafe"
+  | "use"
+  | "where"
+  | "while";
 
 @ Ident ::= AnyIdent - ("_" | Keyword);
 

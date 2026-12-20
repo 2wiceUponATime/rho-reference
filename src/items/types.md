@@ -1,5 +1,5 @@
 # Type aliases
 
 ```grammar
-TypeAlias ::= "type" Ident GenericParams? "=" Type ";";
+TypeAlias ::= Vis "type" Ident GenericParams? "=" Type ";";
 ```
