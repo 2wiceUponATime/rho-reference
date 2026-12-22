@@ -1,11 +1,28 @@
 # Generic parameters
 
 ```grammar
+/* TODO: split bounds like `Iterator[Item = T]` from types */
+
 GenericParams ::= "[" (GenericParam ",")* GenericParam? "]";
 
-GenericParam ::= Ident (":" Bounds)? | Lifetime (":" LifetimeBounds)?;
+GenericParam ::= OuterAttr* (LifetimeParam | TypeParam | ConstParam);
 
-GenericArgs ::= "[" (Type ",")* Type? "]";
+LifetimeParam ::= Lifetime (":" LifetimeBounds)?;
+
+TypeParam ::= Ident (":" Bounds?)? ("=" Type)?;
+
+ConstParam ::= "const" Ident ":" Type ("=" GenericArgConst)?;
+
+// TODO: Fn(T) -> U
+GenericArgs ::= "[" (GenericArg ",")* GenericArg? "]";
+
+GenericArg ::=
+  | Lifetime
+  | Type
+  | GenericArgConst
+  | TypePathSegment ("=" Type | ":" Bounds?);
+
+GenericArgConst ::= BlockExpr | "-"? Literal | Ident;
 ```
 
 ## Where clauses
@@ -13,5 +30,5 @@ GenericArgs ::= "[" (Type ",")* Type? "]";
 ```grammar
 WhereClause ::= "where" (WhereClauseItem ",")* WhereClauseItem?;
 
-WhereClauseItem ::= Type ":" Bounds? | Lifetime ":" LifetimeBounds;
+WhereClauseItem ::= ForLifetimes? Type ":" Bounds? | Lifetime ":" LifetimeBounds;
 ```

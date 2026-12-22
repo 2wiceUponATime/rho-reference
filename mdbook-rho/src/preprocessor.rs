@@ -178,7 +178,7 @@ fn collect_rules(text: &str, source_path: &Path, session: &RefCell<Session>) {
                             if source_path == first {
                                 "".to_string()
                             } else {
-                                format!(" and {}", first.display())
+                                format!(" and {}", source_path.display())
                             }
                         );
                     } else {

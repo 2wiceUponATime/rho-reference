@@ -7,24 +7,28 @@ BlockExprNoInnerAttrs ::= "{" Stmt* ExprWithoutBlock? "}";
 
 Expr ::= OuterAttr* (ExprWithoutBlock | ExprWithBlock);
 
-// TODO: assignment and struct literals
 ExprWithoutBlock ::=
   | Literal
   | PathExpr
   | "&" ("mut" | "raw" ("const" | "mut"))? Expr
-  | PrefixOp Expr
+  | DerefExpr
+  | ("-" | "!") Expr
   | Expr "?"
   | Expr BinOp Expr
   | RangeExpr
   | Closure
   | Expr "as" TypeNoBounds
+  | AssignmentExpr
+  | CompoundAssignmentExpr
   | "(" ExprList? ")"
   | "[" ExprList? "]"
-  | Expr "[" Expr "]"
-  | Expr "." Digit+
+  | IndexExpr
+  | Expr "." TupleIndex
   | Expr "(" ExprList ")"
   | Expr "." Ident ("::" GenericArgs) "(" ExprList ")"
-  | Expr "." (Ident | "await")
+  | FieldExpr
+  | Expr "." "await"
+  | PathInExpr "{" StructExprFields "}"
   | "continue" Lifetime?
   | "break" Lifetime? Expr?
   | "return" Expr?
@@ -33,11 +37,21 @@ ExprWithoutBlock ::=
 
 PathExpr ::= PathInExpr | QualifiedPathInExpr;
 
-PrefixOp ::= "*" | "-" | "!";
+@ TupleIndex ::= Digit+;
+
+DerefExpr ::= "*" Expr;
+
+IndexExpr ::= Expr "[" Expr "]";
+
+FieldExpr ::= Expr "." (Ident | TupleField);
 
 @ BinOp ::=
-  | ("+" | "-" | "*" | "/" | "%" | "&" | "|" | "^" | "<<" | ">>") "="?
-  | "=" | "==" | "!=" | ">" | "<" | ">=" | "<=" | "||" | "&&";
+  | "+" | "-" | "*" | "/" | "%" | "&" | "|" | "^" | "<<"
+  | ">>" |"==" | "!=" | ">" | "<" | ">=" | "<=" | "||" | "&&";
+
+StructExprFields ::= (StructExprField ",")* (StructExprField | ".." Expr)?;
+
+StructExprField ::= (Ident | TupleIndex) ":" Expr;
 
 ExprList ::= Expr ("," Expr)* ","?;
 
@@ -47,11 +61,37 @@ Closure ::= "fn" "(" ClosureParams? ")" (Expr | "->" Type BlockExpr);
 
 ClosureParams ::= FnParam ("," FnParam) ","?;
 
-ExprWithBlock ::= 
+ExprWithBlock ::=
   | ("const" | "unsafe") BlockExpr
   | IfExpr
   | LoopExpr
   | "match" Expr BlockExpr;
+```
+
+## Assignment
+
+```grammar
+Place ::= PathInExpr | DerefExpr | IndexExpr | FieldExpr | "(" Place ")";
+
+AssignTarget ::=
+  | Place
+  | "_"
+  | "(" AssignTargetList ")"
+  | "[" AssignTargetList "]"
+  | PathInExpr "{" AssignmentDestructuringFields "}";
+
+AssignTargetList ::= (AssignTarget ",")* (".." ("," AssignTarget)* ","?)?;
+
+AssignmentExpr ::= AssignTarget "=" Expr;
+
+AssignmentDestructuringFields ::= (AssignmentDestructuringField ",")* \
+  (".." ("," AssignmentDestructuringField)* ","?)?;
+
+AssignmentDestructuringField ::= Ident ":" AssignTarget;
+
+CompoundAssignmentExpr ::= Place CompoundAssignmentOp Expr;
+
+CompoundAssignmentOp ::= ("+" | "-" | "*" | "/" | "%" | "&" | "|" | "^" | "<<" | ">>") "=";
 ```
 
 ## Control flow

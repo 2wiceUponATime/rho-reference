@@ -8,7 +8,6 @@ PatternNoTopAlt ::=
   | RangePatternBound? (".." | "..=") RangePatternBound
   | RangePatternBound "..";
 
-// TODO: structs
 PatternWithoutRange ::=
   | LiteralPattern
   | "ref"? "mut"? Ident ("@" PatternNoTopAlt)?
@@ -16,8 +15,13 @@ PatternWithoutRange ::=
   | ".."
   | TypePath
   | PathInExpr? "(" PatternList? ")"
+  | PathInExpr "{" StructPatternFields "}"
   | "[" PatternList? "]"
   | MacroInvocation;
+
+StructPatternFields ::= (StructPatternField ",")* (StructPatternField | "..")?;
+
+StructPatternField ::= (Ident | TupleIndex) ":" Pattern;
 
 PatternList ::= Pattern ("," Pattern)* ","?;
 
