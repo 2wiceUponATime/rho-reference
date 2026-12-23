@@ -25,18 +25,29 @@ FnType ::= ForLifetimes? "unsafe"? Extern? \
 FnTypeParams ::= (FnTypeParam ",")* (FnTypeParam | "...")?;
 
 FnTypeParam ::= OuterAttr* ((Ident | "_") ":")? Type;
+```
 
+## Bounds
+
+```grammar
 Bounds ::= Bound ("+" Bound)* "+"?;
 
 LifetimeBounds ::= Lifetime ("+" Lifetime)* "+"?;
 
 Bound ::= Lifetime | TraitBound | UseBound;
 
-TraitBound ::= ("?" | ForLifetimes)? TypePath | "(" ("?" ForLifetimes)? TypePath ")";
+TraitBound ::= ("?" | ForLifetimes)? BoundTrait | "(" ("?" ForLifetimes)? BoundTrait ")";
 
 UseBound ::= "use" "[" (UseBoundArg ",")* UseBoundArg? "]";
 
 UseBoundArg ::= Lifetime | Ident | "Self";
 
 ForLifetimes ::= "for" "[" (LifetimeParam ",")* LifetimeParam? "]";
+
+BoundTrait ::= (TypePathRoot "::")? (TypePathSegment "::")* Ident \
+  ("::"? "[" (BoundGenericArg ",")* BoundGenericArg? "]")?;
+
+BoundGenericArgs ::= "[" (BoundGenericArg ",")* BoundGenericArg? "]";
+
+BoundGenericArg ::= GenericArg | OuterAttr* TypePathSegment ("=" Type | ":" Bounds);
 ```

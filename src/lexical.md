@@ -173,6 +173,8 @@ NonCompoundToken ::=
 
 ## Comments
 
+Non-documentation comments are discarded by the lexer.
+
 ```grammar
 @ LineComment ::= "//" !("!" | "/" . - "/") LineCommentTail;
 

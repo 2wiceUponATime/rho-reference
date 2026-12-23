@@ -2,7 +2,7 @@
 
 # Grammar
 
-  <!-- TODO: extern blocks -->
+<!-- TODO: extern blocks -->
 
 - [Lexical grammar](lexical.md)
 - [Macros](macros.md)
@@ -17,6 +17,7 @@
   - [Static items](items/statics.md)
   - [Traits](items/traits.md)
   - [Implementations](items/impls.md)
+  - [External blocks](items/extern.md)
   - [Generic parameters](items/generics.md)
 - [Attributes](attributes.md)
 - [Statements](stmts.md)

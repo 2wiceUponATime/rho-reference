@@ -1,8 +1,6 @@
 # Generic parameters
 
 ```grammar
-/* TODO: split bounds like `Iterator[Item = T]` from types */
-
 GenericParams ::= "[" (GenericParam ",")* GenericParam? "]";
 
 GenericParam ::= OuterAttr* (LifetimeParam | TypeParam | ConstParam);
@@ -13,14 +11,14 @@ TypeParam ::= Ident (":" Bounds?)? ("=" Type)?;
 
 ConstParam ::= "const" Ident ":" Type ("=" GenericArgConst)?;
 
-// TODO: Fn(T) -> U
 GenericArgs ::= "[" (GenericArg ",")* GenericArg? "]";
+
+FnGenericArgs ::= "(" (Type ",")* Type? ")" ("->" TypeNoBounds)?;
 
 GenericArg ::=
   | Lifetime
   | Type
-  | GenericArgConst
-  | TypePathSegment ("=" Type | ":" Bounds?);
+  | GenericArgConst;
 
 GenericArgConst ::= BlockExpr | "-"? Literal | Ident;
 ```

@@ -3,6 +3,7 @@
 ```grammar
 SourceFile ::= InnerAttr* Item*;
 
+// TODO: macro declarations
 Item ::= OuterAttr* (
   | Mod
   | Use

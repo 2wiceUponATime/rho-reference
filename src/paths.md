@@ -20,7 +20,8 @@ PathRoot ::= ("::"? Ident) | "crate" | "self" | "super" | "$crate";
 ## Type paths
 
 ```grammar
-TypePath ::= (TypePathRoot "::")? TypePathSegment ("::" TypePathSegment)*;
+TypePath ::= (TypePathRoot "::")? (TypePathSegment "::")* \
+  Ident ("::"? (GenericArgs | FnGenericArgs))?;
 
 TypePathSegment ::= Ident ("::"? GenericArgs)?;
 
@@ -38,9 +39,9 @@ PathExprSegment ::= Ident ("::" GenericArgs)?;
 ## Qualified paths
 
 ```grammar
-QualifiedPathInExpr ::= QualifiedPathType ("::" PathExprSegment)*;
+QualifiedPathInExpr ::= QualifiedPathType ("::" PathExprSegment)+;
 
-QualifiedPathInType ::= QualifiedPathType ("::" TypePathSegment)*;
+QualifiedPathInType ::= QualifiedPathType ("::" TypePathSegment)+;
 
 // In an expression position, the parser has to look ahead for `::` after a
 // group to decide if it is a parenthesized expression or qualified path.

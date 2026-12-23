@@ -32,12 +32,10 @@ impl Interner {
     }
 
     #[inline]
-    pub fn try_get(&self, s: Symbol) -> Option<&str> {
-        self.set.get_index(s.index() as usize).map(|v| &**v)
-    }
-
-    #[inline]
     pub fn get(&self, s: Symbol) -> &str {
-        self.try_get(s).expect("missing symbol")
+        self.set
+            .get_index(s.index() as usize)
+            .map(|v| &**v)
+            .expect("missing symbol")
     }
 }
